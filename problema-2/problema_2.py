@@ -1,11 +1,42 @@
 # ALGORITMO PARA NOTACIÓN FEN
 
 def validar_FEN_piezas(piezas : str):
-    piezas_validas = "rnbqkpRNBQKP12345678/"
-    for caracter in piezas:
-        if caracter not in piezas_validas:
-            print(f"Caracter inválido en la sección de piezas: {caracter}")
+    piezas_validas = "pPcCtTaArRDd12345678/"
+    secciones = piezas.split("/")
+    if len(secciones) != 8:
+        print("ERROR: sección de piezas del tablero incorrectas")
+        return False
+    print(secciones)
+    for renglon in secciones:
+        sum = 0
+        for i,caracter in enumerate(renglon):
+
+            if caracter not in piezas_validas:
+                print(f"Error: Caracter inválido en la sección de piezas: {caracter}")
+                return False
+            
+            if caracter.isdigit():
+                if int(caracter)>8:
+                    return False
+                
+                if len(renglon)-1 >i:
+                    if renglon[i+1].isdigit():
+                        print("No puede haber un numero seguido de otro")
+                        return False
+
+                sum += int(caracter)
+                continue
+            
+            sum += 1
+
+            if sum > 8:
+                print("No pueden haber mas de 8 casillas por renglon")
+                return False
+
+        if sum != 8:
+            print("Deben haber 8 casillas por renglon definidas en la notación")
             return False
+
     return True
 
 def validar_FEN_turno(turno : str):
@@ -61,7 +92,14 @@ def validar_FEN_contador_movimientos(contador_movimientos : str):
 
 def separar_cadena(cadena : str):
     estructura_FEN = cadena.split(" ")
-    print(estructura_FEN)
+    print(f"Descomposición de la cadena: {estructura_FEN}")
+
+    if len(estructura_FEN) > 6 or len(estructura_FEN) < 1:
+        return False
+
+    if len(estructura_FEN) == 1:
+        return validar_FEN_piezas(estructura_FEN[0])
+
 
     piezas = estructura_FEN[0]
     turno = estructura_FEN[1]
